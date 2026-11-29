@@ -99,9 +99,9 @@ public final class Main {
                     "Please upgrade to version "+compileJavaVersion+" or newer.");
         }
         
-        if (!System.getProperty("java.version").startsWith("1.6")) {
+        if (!System.getProperty("java.version").startsWith("1.6") && !System.getProperty("java.version").startsWith("1.7")) {
             JOptionPane.showMessageDialog((java.awt.Component)null, "WARNING : Project Looking Glass works\n" +
-                    "best when using JDK 1.6 (Mustang)\n\n"+
+                    "best when using JDK 1.6 (Mustang) or JDK 1.7\n\n"+
                     "Please upgrade at your earliest convenience\n"+
                     "http://mustang.dev.java.net", "WARNING", JOptionPane.WARNING_MESSAGE);
         }

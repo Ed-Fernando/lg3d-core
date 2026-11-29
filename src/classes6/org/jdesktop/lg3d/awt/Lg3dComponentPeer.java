@@ -353,10 +353,7 @@ public class Lg3dComponentPeer implements java.awt.peer.ComponentPeer, SceneMana
 
     public Rectangle getBounds() {
         logger.info("getBounds");
-        if (usePeer)
-            return realPeer.getBounds();
-        else
-            return awtComponent.getBounds();
+        return awtComponent.getBounds();
     }
 
     public java.awt.image.ColorModel getColorModel() {
@@ -509,10 +506,7 @@ public class Lg3dComponentPeer implements java.awt.peer.ComponentPeer, SceneMana
 
     public void repaint(long tm, int x, int y, int width, int height) {
         logger.warning("repaint");
-        if (usePeer)
-            realPeer.repaint(tm,x,y,width,height);
-        else
-            awtComponent.repaint();
+        awtComponent.repaint(tm, x, y, width, height);
     }
 
     public void reparent(java.awt.peer.ContainerPeer containerPeer) {
@@ -752,5 +746,14 @@ public class Lg3dComponentPeer implements java.awt.peer.ComponentPeer, SceneMana
         if (usePeer) {
             realPeer.applyShape(shape);
         }
+    }
+
+    public void setZOrder(java.awt.peer.ComponentPeer above) {
+        logger.warning("setZOrder not implemented");
+    }
+
+    public boolean updateGraphicsData(java.awt.GraphicsConfiguration gc) {
+        logger.warning("updateGraphicsData not implemented");
+        return false;
     }
 }

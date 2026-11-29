@@ -111,6 +111,10 @@ public class Lg3dHeavyWeightWindowPeer extends Lg3dContainerPeer implements java
         logger.warning("setOpaque not implemented");
     }
 
+    public void updateWindow() {
+        logger.warning("updateWindow not implemented");
+    }
+
     public void updateWindow(java.awt.image.BufferedImage backBuffer) {
         logger.warning("updateWindow not implemented");
     }
