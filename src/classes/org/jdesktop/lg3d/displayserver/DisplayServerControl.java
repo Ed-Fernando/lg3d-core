@@ -62,7 +62,6 @@ import com.sun.j3d.utils.universe.PlatformGeometry;
 import com.sun.j3d.utils.universe.ConfigContainer;
 import com.sun.j3d.utils.universe.ConfiguredUniverse;
 import com.sun.j3d.utils.universe.ViewInfo;
-import com.sun.j3d.utils.scenegraph.transparency.TransparencySortGeom;
 import org.jdesktop.lg3d.displayserver.net.ResourceURLStreamHandlerFactory;
 
 import org.jdesktop.lg3d.sg.BranchGroup;
@@ -1070,11 +1069,8 @@ public class DisplayServerControl implements DisplayServerAppInterface, DisplayS
          * 
          */
         public int compare(Object o1, Object o2) {
-            TransparencySortGeom t1 = (TransparencySortGeom)o1;
-            TransparencySortGeom t2 = (TransparencySortGeom)o2;
-            
-            t1.getLocalToVWorld(trans1);
-            t2.getLocalToVWorld(trans2);
+            invokeGetLocalToVWorld(o1, trans1);
+            invokeGetLocalToVWorld(o2, trans2);
             p1.set(0,0,0);
             p2.set(0,0,0);
             trans1.transform(p1);
@@ -1088,6 +1084,15 @@ public class DisplayServerControl implements DisplayServerAppInterface, DisplayS
                 return 0;
             }
             return -1;
+        }
+
+        private void invokeGetLocalToVWorld(Object sortGeom, javax.media.j3d.Transform3D trans) {
+            try {
+                sortGeom.getClass().getMethod("getLocalToVWorld", javax.media.j3d.Transform3D.class)
+                        .invoke(sortGeom, trans);
+            } catch (Exception ex) {
+                throw new RuntimeException("Failed to invoke TransparencySortGeom.getLocalToVWorld", ex);
+            }
         }
     }
     

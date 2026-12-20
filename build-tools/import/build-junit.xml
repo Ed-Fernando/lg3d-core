@@ -9,9 +9,9 @@
 		       deprecation="${build.showdeprecation}"
 		       destdir="${build.classes.dir}"
 		       nowarn="true"
-		       source="1.5"
+		       source="1.8"
 		       sourcepath=""
-		       target="1.5">
+		       target="1.8">
 		    <classpath>
 			<pathelement location="${core.ext.dir}/escher-0.2.2.lg.jar"/>
 			<pathelement location="${extun.dir}/junit.jar"/>

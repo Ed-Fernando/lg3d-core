@@ -448,4 +448,14 @@ public class xlg3dtoolkit extends sun.awt.UNIXToolkit implements lg3dtoolkit {
         sun.awt.X11.XToolkit target = getTarget();
         return (target != null) ? target.isModalExclusionTypeSupported(modalExclusionType) : true;
     }
+
+    public java.awt.peer.FramePeer createLightweightFrame(sun.awt.LightweightFrame target) {
+        sun.awt.X11.XToolkit xTarget = getTarget();
+        return (xTarget != null) ? xTarget.createLightweightFrame(target) : null;
+    }
+
+    public sun.awt.datatransfer.DataTransferer getDataTransferer() {
+        sun.awt.X11.XToolkit target = getTarget();
+        return (target != null) ? target.getDataTransferer() : null;
+    }
 }

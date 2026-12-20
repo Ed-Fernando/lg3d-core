@@ -8,28 +8,8 @@
     <chmod dir="${build-tools.dir}" perm="a+rx" includes="*.sh"/>
     <chmod dir="${scripts.dir}" perm="a+rx" includes="*"/>
     
-    <!--
-	Are we building on Java6 or Java5 platform ?
-	We need to distinguish this mainly for the AWT toolkit
-    -->
-    <available classname="java.io.Console" property="build.java6"/>
-    <if>
-	<isset property="build.java6"/>
-	<then>
-	    <property name="javasrc.vmspecific.dir" value="${src.dir}/classes6"/>
-	    <available property="awt.exists" file="${awt.dir}"/>
-	</then>
-	<else>
-	    <property name="javasrc.vmspecific.dir" value="${src.dir}/classes5"/>
-
-	    <!--
-		Currently the AWT toolkit and the X stuff doesnt build on
-		JDK 1.5 - So disable them so that the rest can build properly
-	    -->
-	    <property name="build.awt.toolkit" value="false"/>
-	    <property name="nox11" value="true"/>
-	</else>
-    </if>
+    <!-- Java 8+ unified source tree (src/classes) -->
+    <available property="awt.exists" file="${awt.dir}"/>
 
     <available property="demoapps.exists" file="${demoapps.dir}"/>
     <available property="incubator.exists" file="${incubator.dir}"/>
@@ -97,7 +77,6 @@
 	    <echo message="project-name = ${project.name}"/>
 	    <echo message="ostype = ${ostype}"/>
 	    <echo message="arch = ${arch}"/>
-	    <echo message="javasrc.vmspecific.dir = ${javasrc.vmspecific.dir}"/>
 	    <echo message="build.platform.dir = ${build.platform.dir}"/>
 	    <echo message="platform-supports-x = ${platform-supports-x}"/>
 	    <echo message="build.awt.toolkit = ${build.awt.toolkit}"/>

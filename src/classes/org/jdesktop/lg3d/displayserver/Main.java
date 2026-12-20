@@ -99,11 +99,9 @@ public final class Main {
                     "Please upgrade to version "+compileJavaVersion+" or newer.");
         }
         
-        if (!System.getProperty("java.version").startsWith("1.6") && !System.getProperty("java.version").startsWith("1.7")) {
-            JOptionPane.showMessageDialog((java.awt.Component)null, "WARNING : Project Looking Glass works\n" +
-                    "best when using JDK 1.6 (Mustang) or JDK 1.7\n\n"+
-                    "Please upgrade at your earliest convenience\n"+
-                    "http://mustang.dev.java.net", "WARNING", JOptionPane.WARNING_MESSAGE);
+        if (Double.parseDouble(System.getProperty("java.specification.version")) < 1.8) {
+            JOptionPane.showMessageDialog((java.awt.Component)null, "WARNING : Project Looking Glass requires\n" +
+                    "Java 8 (1.8) or later.\n", "WARNING", JOptionPane.WARNING_MESSAGE);
         }
         
         // Check this is at least Java3D 1.5 build 2, which was the first release that included pickfast

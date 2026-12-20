@@ -85,9 +85,9 @@
                deprecation="${build.showdeprecation}"
                destdir="${build.classes.dir}"
                nowarn="true"
-               source="1.5"
+               source="1.8"
                sourcepath=""
-               target="1.5">
+               target="1.8">
             <!-- To add something to the classpath: -->
             <classpath>
 		<pathelement path="${j3d.classpath}"/>
@@ -99,7 +99,6 @@
                 <pathelement location="${sgs.lib.dir}/sgs-client.jar"/>
             </classpath>
             <src path="${javasrc.dir}"/>
-            <src path="${javasrc.vmspecific.dir}"/>
             <include name="org/**"/>
             <exclude name="${awt.toolkit.excludes}"/>
             <patternset>

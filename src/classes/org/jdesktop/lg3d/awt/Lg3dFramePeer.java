@@ -108,5 +108,10 @@ public class Lg3dFramePeer extends Lg3dWindowPeer implements java.awt.peer.Frame
         throw new RuntimeException("Not Implemented");
     }
 
+    public void emulateActivation(boolean activate) {
+        logger.warning("emulateActivation");
+        if (usePeer)
+            ((FramePeer)realPeer).emulateActivation(activate);
+    }
 
 }

@@ -14,7 +14,7 @@
  * available at http://www.opensource.org/licenses/gpl-license.php.
  *
  * $Revision: 1.2 $
- * $Date: 2007-03-22 08:38:20 $
+ * $Date: 2007-03-22 08:38:21 $
  * $State: Exp $
  */
 
@@ -41,6 +41,7 @@ import java.awt.Toolkit;
 import java.awt.event.KeyEvent;
 import java.awt.event.MouseEvent;
 import java.awt.event.FocusEvent;
+import sun.awt.CausedFocusEvent;
 import sun.awt.AppContext;
 import sun.awt.SunToolkit;
 import java.util.logging.Logger;
@@ -109,7 +110,7 @@ public class Lg3dComponentPeer implements java.awt.peer.ComponentPeer, SceneMana
         if (this instanceof SwingNodePeer) {
             // SwingNodePeer is a subclass of Lg3dFramePeer so must
             // appear first in this if/else block.
-            peerClass = "org.jdesktop.lg3d.awtpeer.SwingNodePeerImpl";        
+            peerClass = "org.jdesktop.lg3d.awtpeer.SwingNodePeerImpl";
         } else if (this instanceof Lg3dFramePeer) {
             if (debug)
                 f = new NonLGJFrame("Test");
@@ -121,13 +122,12 @@ public class Lg3dComponentPeer implements java.awt.peer.ComponentPeer, SceneMana
         } else if (this instanceof Lg3dHeavyWeightWindowPeer) {
             if (debug)
                 f = new NonLGJWindow();
-            peerClass = "org.jdesktop.lg3d.displayserver.HeavyWeightWindowPeerImpl";
+            peerClass = "org.jdesktop.lg3d.awtpeer.HeavyWeightWindowPeerImpl";
         } else
             throw new RuntimeException("Unsupported peer "+this);
         if (debug)
             testPanel = new TestPanel(f);
-
-        logger.info("PeerClass "+peerClass);
+        
         ClassLoader classLoader = ((lg3dtoolkit)Toolkit.getDefaultToolkit()).getLg3dClassLoader();
         try {
             Class clazz = classLoader.loadClass(peerClass);
@@ -335,12 +335,16 @@ public class Lg3dComponentPeer implements java.awt.peer.ComponentPeer, SceneMana
         peer.setEnabled(false);
     }
 
-    public void flip(BufferCapabilities.FlipContents flipContents) {
+    public void flip(int x1, int y1, int x2, int y2, BufferCapabilities.FlipContents flipContents) {
         logger.info("flip");
         if (usePeer)
-            realPeer.flip(flipContents);
+            realPeer.flip(x1, y1, x2, y2, flipContents);
         backBuffer.contentsChanged();
-   }
+    }
+
+    public void flip(BufferCapabilities.FlipContents flipContents) {
+        flip(0, 0, awtComponent.getWidth(), awtComponent.getHeight(), flipContents);
+    }
 
     public Image getBackBuffer() {
         logger.info("getBackBuffer");
@@ -349,10 +353,7 @@ public class Lg3dComponentPeer implements java.awt.peer.ComponentPeer, SceneMana
 
     public Rectangle getBounds() {
         logger.info("getBounds");
-        if (usePeer)
-            return realPeer.getBounds();
-        else
-            return awtComponent.getBounds();
+        return awtComponent.getBounds();
     }
 
     public java.awt.image.ColorModel getColorModel() {
@@ -363,7 +364,7 @@ public class Lg3dComponentPeer implements java.awt.peer.ComponentPeer, SceneMana
         else
             return osToolkit.getColorModel();
     }
-    
+
     @SuppressWarnings("deprecation") // ignore warnings against getFontMetrics()
     public FontMetrics getFontMetrics(Font font) {
         // Complete
@@ -418,10 +419,7 @@ public class Lg3dComponentPeer implements java.awt.peer.ComponentPeer, SceneMana
 
     public Toolkit getToolkit() {
         logger.finer("getToolkit");
-        if (usePeer)
-            return realPeer.getToolkit();
-        else 
-            return Toolkit.getDefaultToolkit();
+        return Toolkit.getDefaultToolkit();
     }
 
     private static Lg3dMethod processEventMethod =
@@ -505,10 +503,7 @@ public class Lg3dComponentPeer implements java.awt.peer.ComponentPeer, SceneMana
 
     public void repaint(long tm, int x, int y, int width, int height) {
         logger.warning("repaint");
-        if (usePeer)
-            realPeer.repaint(tm,x,y,width,height);
-        else
-            awtComponent.repaint();
+        awtComponent.repaint(tm, x, y, width, height);
     }
 
     public void reparent(java.awt.peer.ContainerPeer containerPeer) {
@@ -518,27 +513,25 @@ public class Lg3dComponentPeer implements java.awt.peer.ComponentPeer, SceneMana
         else
             throw new RuntimeException("Not Implemented");
     }
-
-    private static Lg3dMethod setGlobalFocusOwnerMethod =
-		new Lg3dMethod(KeyboardFocusManager.class, "setGlobalFocusOwner", Component.class);
-
-    public boolean requestFocus(Component lightweightChild, boolean temporary, boolean focusedWindowChangeAllowed, long time) {
-        logger.info("requestFocus not fully implemented");
-//        if (usePeer)
-//            return realPeer.requestFocus(component,temporary,focusedWindowChangeAllowed,time);
-//        else
-//            logger.severe("requestFocus Not Implemented "+component);
-//                
-        // Experimental code, probably an attempt to get flashing cursor to work
-//        Toolkit.getDefaultToolkit().getEventQueue().postEvent(new FocusEvent(lightweightChild,FocusEvent.FOCUS_GAINED,temporary));
-//        if (awtComponent!=lightweightChild)
-//            lightweightChild.requestFocus();
+       
+    public boolean requestFocus(Component lightweightChild, boolean temporary, boolean focusedWindowChangeAllowed, long time, sun.awt.CausedFocusEvent.Cause cause) {
+        logger.warning("requestFocus not fully implemented caused by "+cause);
+//        System.err.println("*****LightweightChild "+lightweightChild);
+//        System.err.println("+++++AwtComponent "+awtComponent);
         
-	setGlobalFocusOwnerMethod.invoke(keyboardFocusManager, lightweightChild);
+        // The call to shouldNativelyFocusHeavyweight stops the delivery of key events.
+//        int result = keyboardFocusManager.shouldNativelyFocusHeavyweight(awtComponent, lightweightChild, temporary, focusedWindowChangeAllowed, time, cause);
+//        System.err.println("call result "+result);
+        //keyboardFocusManager.setGlobalFocusOwner(lightweightChild);
+        
+        // TODO Not sure if this is sufficient/correct.
+        
+        FocusEvent fg = new CausedFocusEvent(lightweightChild, FocusEvent.FOCUS_GAINED, false, null, cause);
+        awtComponent.dispatchEvent(fg);
         
         return true;
     }
-       
+
     public void setBackground(Color color) {
         logger.info("setBackground");
         if (usePeer)
@@ -548,9 +541,7 @@ public class Lg3dComponentPeer implements java.awt.peer.ComponentPeer, SceneMana
     }
 
     public void setBounds(int x, int y, int width, int height, int op) {
-//        if (this instanceof Lg3dWindowPeer)
-//            logger.warning("*************************** WINDOW ****************");
-//        logger.warning("setBounds "+x+","+y+"   "+width+","+height);
+        logger.info("setBounds "+x+","+y+"   "+width+","+height);
         setBufferSize(width,height);
         peer.setLocation(x,y);
         
@@ -699,4 +690,67 @@ public class Lg3dComponentPeer implements java.awt.peer.ComponentPeer, SceneMana
     }
 
    
+//   static Method processSynchronousLightweightTransferMethod;
+//   static boolean processSynchronousLightweightTransfer(Component heavyweight, Component descendant,
+//                                                 boolean temporary, boolean focusedWindowChangeAllowed,
+//                                                 long time)
+//   {
+//       try {
+//           if (processSynchronousLightweightTransferMethod == null) {
+//               processSynchronousLightweightTransferMethod =
+//                   (Method)AccessController.doPrivileged(
+//                       new PrivilegedExceptionAction() {
+//                               public Object run() throws IllegalAccessException, NoSuchMethodException
+//                               {
+//                                   Method m = KeyboardFocusManager.class.
+//                                       getDeclaredMethod("processSynchronousLightweightTransfer",
+//                                                         new Class[] {Component.class, Component.class,
+//                                                                      Boolean.TYPE, Boolean.TYPE,
+//                                                                      Long.TYPE});
+//                                   m.setAccessible(true);
+//                                   return m;
+//                               }
+//                           });
+//           }
+//           Object[] params = new Object[] {
+//                       heavyweight,
+//                       descendant,
+//                       Boolean.valueOf(temporary),
+//                       Boolean.valueOf(focusedWindowChangeAllowed),
+//                       Long.valueOf(time)
+//                   };
+//           return ((Boolean)processSynchronousLightweightTransferMethod.invoke(null, params)).booleanValue();
+//       } catch (PrivilegedActionException pae) {
+//           pae.printStackTrace();
+//           return false;
+//       } catch (IllegalAccessException iae) {
+//           iae.printStackTrace();
+//           return false;
+//       } catch (IllegalArgumentException iaee) {
+//           iaee.printStackTrace();
+//           return false;                   } 
+//       catch (InvocationTargetException ite) {
+//           ite.printStackTrace();
+//           return false;
+//       } catch (NoSuchMethodException nsme) {
+//           nsme.printStackTrace();
+//           return false;
+//       }
+//   } 
+
+    public void applyShape(sun.java2d.pipe.Region shape) {
+        logger.warning("applyShape not implemented");
+        if (usePeer) {
+            realPeer.applyShape(shape);
+        }
+    }
+
+    public void setZOrder(java.awt.peer.ComponentPeer above) {
+        logger.warning("setZOrder not implemented");
+    }
+
+    public boolean updateGraphicsData(java.awt.GraphicsConfiguration gc) {
+        logger.warning("updateGraphicsData not implemented");
+        return false;
+    }
 }
